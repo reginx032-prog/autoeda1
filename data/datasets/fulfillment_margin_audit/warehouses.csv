@@ -1,0 +1,5 @@
+warehouse_id,warehouse_timezone
+WH_NORTH,TZ_CENTRAL_EU
+WH_RETURNS,TZ_UTC
+WH_SOUTH,TZ_EAST_EU
+WH_WEST,TZ_PACIFIC

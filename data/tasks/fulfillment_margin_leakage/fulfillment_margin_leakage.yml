@@ -1,0 +1,95 @@
+id: fulfillment_margin_leakage
+name: Fulfillment margin leakage
+task: |
+  ****Task:****
+  The CSV dataset describes a synthetic fulfillment business. It includes
+  orders, order lines, invoices, invoice adjustments, shipments, shipment
+  allocations, returns, product aliases, packaging rules, inventory lots,
+  warehouse time zones, and currency rates.
+
+  Find the 7 order lines with the lowest realized contribution margin in USD.
+  Return their line identifiers ordered from the lowest margin to the highest
+  margin. If two margins are equal after rounding to cents, use the line
+  identifier as the ascending tie-breaker.
+
+  Only include genuinely completed commercial activity: completed orders, active
+  order lines, posted invoices, and fulfilled shipments. Ignore cancelled or
+  voided business events. Include only adjustments that still apply, and only
+  returns that were accepted.
+
+  Realized contribution margin should reflect the full economic result of each
+  order line:
+  billed net revenue excluding pass-through tax, plus applicable signed invoice
+  adjustments, minus accepted return refunds, minus the inventory cost of the
+  fulfilled goods.
+
+  All monetary amounts must be compared in USD. Timestamps in the operational
+  tables are stored in local business time and should be interpreted using the
+  appropriate time zone reference data. Product identities, packaging
+  conversions, and currency rates may change over time, so use the reference
+  records that were valid when the relevant business event occurred.
+
+  Be careful not to double-count monetary or inventory effects when a single
+  order line has multiple shipments, returns, invoice lines, or adjustments.
+
+  ****Dataset:****
+  Use the CSV files:
+    - $LLM_DATA/orders.csv
+    - $LLM_DATA/order_lines.csv
+    - $LLM_DATA/sku_alias_history.csv
+    - $LLM_DATA/product_catalog.csv
+    - $LLM_DATA/product_packaging.csv
+    - $LLM_DATA/shipments.csv
+    - $LLM_DATA/shipment_allocations.csv
+    - $LLM_DATA/inventory_lots.csv
+    - $LLM_DATA/invoices.csv
+    - $LLM_DATA/invoice_lines.csv
+    - $LLM_DATA/invoice_adjustments.csv
+    - $LLM_DATA/return_events.csv
+    - $LLM_DATA/warehouses.csv
+    - $LLM_DATA/timezone_offsets.csv
+    - $LLM_DATA/currency_rates.csv
+
+  ****Validation:****
+  $EVALUATION_FUNC
+
+  ****Answer format:****
+  Your answer should be a Python snippet similar to the following example:
+
+  def answer() -> list[str]:
+      # some logic
+      return [
+          "OL_000001",
+          "OL_000002",
+          "OL_000003",
+          "OL_000004",
+          "OL_000005",
+          "OL_000006",
+          "OL_000007",
+      ]
+
+solution: $list:["OL_000517", "OL_000042", "OL_000067", "OL_000297", "OL_000555", "OL_000309", "OL_000194"]
+data_folder: fulfillment_margin_audit
+data_files:
+  - orders.csv
+  - order_lines.csv
+  - sku_alias_history.csv
+  - product_catalog.csv
+  - product_packaging.csv
+  - shipments.csv
+  - shipment_allocations.csv
+  - inventory_lots.csv
+  - invoices.csv
+  - invoice_lines.csv
+  - invoice_adjustments.csv
+  - return_events.csv
+  - warehouses.csv
+  - timezone_offsets.csv
+  - currency_rates.csv
+human_notes: >
+  Draft hard CSV/pandas task. The intended difficulty is not hidden computation
+  but the need to reconcile several grains correctly: temporal SKU aliases,
+  temporal packaging conversion, local-to-UTC conversion, FX conversion,
+  non-reversed adjustments, accepted returns, and cost lots. The dataset also
+  includes large pass-through tax, shipment-time SKU decoys, reversed large
+  credits, rejected large refunds, and row-explosion decoys.
